@@ -1,0 +1,60 @@
+# SPIOS 烧录与更新指南
+
+适用于 BPI-AI2H 和 BPI-AI2N。先从[双板共用的 GitHub Release](https://github.com/Dangku/spios/releases/tag/v1.0-rc42) 领取固件，按下表中的板子状态打开对应指南。
+
+| 板子现在的状态 | 谁来操作 | 指南 |
+| --- | --- | --- |
+| 新板 SPI Flash 为空，或 spiloader 已损坏 | 产线操作员 | [产线烧录：串口写 spiloader，再插 SD 工位卡烧写 SPIOS](factory-sd-sop.md) |
+| 只需要补写或修复 spiloader | 工位负责人 | [串口单独烧写 spiloader](spiloader-serial.md) |
+| 已写好 spiloader，等待烧写 SPIOS | 产线操作员 | [产线烧录](factory-sd-sop.md)，从第 2 节开始 |
+| 能启动 Armbian | 工程员 | [在 Armbian 下烧录整片 SPI Flash](armbian-flash.md) |
+| 能进入 SPIOS，更新包在 SD 卡或 U 盘上（可以同版重装） | 操作员 | [本地 OTA](local-ota.md) |
+| 能进入 SPIOS 且已联网，服务器上有更高版本 | 操作员 | [网络 OTA](network-ota.md) |
+
+产线开工前，工程员先按[制作 SD 工位卡](sd-boot-flash.md)为每种板型准备卡片。烧录工具的入口见 [tools](../../tools/README.md)。
+
+## 各指南使用的文件
+
+RC42 的工位需要两部分：从 Release 正文的「下载烧录工具和手册」链接解压工具包，保留其中的 `docs/flashing/` 和 `tools/`；从同一 Release 的 Assets 领取本板固件。私有仓库需要有读取权限的 GitHub 账号。可在联网电脑取齐后复制到离线工位。
+
+**准备完整工位。** 以下命令在 Linux 电脑上、工具包里能看到 `tools/` 的目录执行，需已登录 GitHub CLI。将第一行设为实际板型 `ai2h` 或 `ai2n`。在新解压的工具目录运行，避免混入旧版固件。
+
+```bash
+board=ai2h
+base=spios-$board-v1.0-rc42
+out=out/bpi-$board
+loader=$out/components/bootloader
+mkdir -p "$loader" "$out/sdboot"
+gh release download v1.0-rc42 -R Dangku/spios -D "$out" \
+  -p "$base.tar" -p "$base.tar.sha256" -p "$base-sdboot.tar.gz" \
+  -p "spiloader-bananapi-$board.srec" -p SHA256SUMS
+(cd "$out" && sha256sum -c --ignore-missing SHA256SUMS && sha256sum -c "$base.tar.sha256")
+cp "$out/spiloader-bananapi-$board.srec" "$out/SHA256SUMS" "$loader/"
+tar -xzf "$out/$base-sdboot.tar.gz" -C "$out/sdboot"
+(cd "$out/sdboot" && sha256sum -c SHA256SUMS)
+```
+
+每条命令成功、所有领取的文件显示 `OK` 后继续。Windows 工位也可在浏览器下载本板 `.srec` 和 Release 的 `SHA256SUMS`，放进工具目录下的 `out/bpi-<板型>/components/bootloader/`；用 `Get-FileHash -Algorithm SHA256` 核对 srec 后按[串口指南](spiloader-serial.md)运行宏。串口工具随附本板 Flash Writer。仅做本地更新的板子只需[工厂 tar 和同名校验文件](local-ota.md)。
+
+| 文件 | 用途 |
+| --- | --- |
+| `spios-ai2h-v1.0-rc42.tar` 和同名 `.sha256` | 发布包，内含三个文件：压缩整片镜像 `spios-ai2h-v1.0-rc42-factory.img.gz`、更新清单 `spios-update.json`、签名 `spios-update.json.minisig`。Armbian 烧录工具直接读取 tar。SD 工位卡、本地 OTA 和网络 OTA 都使用解出来的三个文件。 |
+| `boot.scr`、`spios-ai2h-v1.0-rc42.itb` 和同名 `.sha256` | 从 SD 卡运行 SPIOS，只在 SD 工位卡上使用 |
+| `components/bootloader/bpi-ai2h-512b.img.gz` | SD 卡启动区（BL2 + FIP），写在空板工位卡的扇区 1 |
+| `components/bootloader/spiloader-bananapi-ai2h.srec` | 串口工位写入的 spiloader |
+
+## 写入范围
+
+SPI Flash 有 64 MiB，分五个区：spiloader（`0x0`）、BL2（`0x20000`）、FIP（`0x60000`）、U-Boot env（`0x7E0000`）、SPIOS（`0x800000`）。
+
+- **Armbian 整片烧录**写入全部五个区，env 会恢复为擦除状态。
+- **SPIOS 菜单中的本地 OTA 和网络 OTA**按清单中的两个标志写入。默认构建写入 SPIOS、BL2 和 FIP，并清除已保存的 U-Boot env，不动 spiloader。以确认页列出的 `Partitions` 为准。
+
+## 写入后的冷启动检查
+
+1. 关机、断电，拔掉 SD 工位卡或数据盘。正常启动时，DSW1 第 4、5 位都在 **OFF**。
+2. 上电。U-Boot 依次尝试 SD、NVMe、USB、eMMC，都无法引导时会自动进入 SPIOS。如果板上有可以启动的系统盘，上电时按住恢复键，可以直接进入 SPIOS。
+3. 接了调试串口时，应看到 `run boot_spios`，以及从 SPI 偏移 `0x800000` 读取 FIT 后的 `Read: OK`。
+4. 在 HDMI 首页打开 **System info → About SPIOS**，核对版本。
+
+RC42 为工程预发布。两板仍需在工位验证空片首烧、SD 安装与拔卡冷启动。

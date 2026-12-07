@@ -1,0 +1,6 @@
+; Tera Term Macro. Set this station's port once, or pass it as parameter 2.
+com_port = '3'
+board = 'ai2n'
+product = 'RZ/V2N'
+writer_name = 'Flash_Writer_SCIF_RZV2N_DEV_LPDDR4X.mot'
+include 'spiloader.ttl'

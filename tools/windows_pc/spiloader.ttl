@@ -1,0 +1,68 @@
+; Shared by the two board macros. XLS2 programs the board output S-record at offset 0.
+getdir base
+sprintf2 writer '%s\..\flash-writer\%s\%s' base board writer_name
+getenv 'OUT' output_dir
+strlen output_dir
+if result = 0 then
+    sprintf2 output_dir '%s\..\..\out' base
+endif
+sprintf2 loader '%s\bpi-%s\components\bootloader\spiloader-bananapi-%s.srec' output_dir board board
+filestat writer writer_size
+if result < 0 goto bad_file
+if writer_size < 1 goto bad_file
+filestat loader bytes
+if result < 0 goto bad_file
+if bytes < 1 goto bad_file
+; S-records use two ASCII digits per data byte, plus record framing.
+if bytes > 262144 goto bad_file
+if paramcnt > 1 then
+    com_port = params[2]
+endif
+sprintf2 conn '/C=%s /BAUD=115200 /CFLOWCTRL=none /CDATABIT=8 /CPARITY=none /CSTOPBIT=1' com_port
+connect conn
+if result <> 2 goto bad_port
+flushrecv
+timeout = 120
+sprintf2 prompt 'BPI-%s / COM%s / spiloader only. Set DSW1: 4 OFF, 5 ON. Click OK, then press RESET once.' board com_port
+messagebox prompt 'Download mode'
+wait 'SCI Download mode' 'Load Program to SRAM'
+if result = 0 goto failed
+sendfile writer 1
+sprintf2 identity 'Product Code : %s' product
+wait identity
+if result = 0 goto failed
+wait '>'
+if result = 0 goto failed
+send 'XLS2' 13
+wait "Please Input : H'" 'Unsupported flash ID' 'Flash initialization failed'
+if result <> 1 goto failed
+send '8101E00' 13
+wait "Please Input : H'"
+if result = 0 goto failed
+send '0' 13
+wait 'please send !' 'Address Input Error'
+if result <> 1 goto failed
+sendfile loader 1
+wait 'SpiFlashMemory End Address' 'Clear OK?(y/n)' 'Verify Error' 'Flash programming failed' 'Flash erase failed'
+if result = 2 then
+    send 'y'
+    wait 'SpiFlashMemory End Address' 'Verify Error' 'Flash programming failed' 'Flash erase failed'
+endif
+if result <> 1 goto failed
+wait '>'
+if result = 0 goto failed
+messagebox 'Spiloader programmed. Power off before switching back to SPI boot.' 'Done'
+goto close_port
+
+:bad_file
+messagebox 'Missing Flash Writer or invalid spiloader file. Check the board folder.' 'Stopped'
+end
+:bad_port
+messagebox 'Cannot open the configured COM port. Check the station port.' 'Stopped'
+end
+:failed
+messagebox 'Board reply missing or invalid. Keep the board at this station.' 'Programming stopped'
+:close_port
+disconnect 0
+closett
+end
