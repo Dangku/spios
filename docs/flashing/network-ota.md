@@ -12,18 +12,32 @@
 
 **从 SD 卡启动时要注意：** 界面比较的是 SD 卡上 SPIOS 的版本，不是板载 Flash 里的版本。例如卡和服务器都是 RC42，而 Flash 里还是 RC41，界面也会显示 **SPIOS is up to date**。这种情况请用[本地 OTA](local-ota.md) 把卡上的同版包写进 Flash。
 
+### 从现有 RC42 验证 GitHub OTA
+
+1. 在 [RC43 测试 Release](https://github.com/Dangku/spios/releases/tag/v1.0-rc43) 下载本板的 `spios-<板型>-v1.0-rc42-github-ota-test-sdboot.tar.gz` 和 `SHA256SUMS`，在下载目录运行 `sha256sum -c --ignore-missing SHA256SUMS`。解包到空目录，进入该目录运行 `sha256sum -c SHA256SUMS`。现有板载 RC42 使用 Drive。这个专用 SD 包运行版本号为 RC42 的 GitHub 客户端。
+2. 取第一分区为 FAT32 的空白测试卡。已有 RC42 且 U-Boot 能从 SD 启动的板，只需将包内的 `boot.scr`、`.itb` 按原名复制到分区根目录。插卡启动，在 **About SPIOS** 确认 RC42。调试串口应显示 `SPIOS SD test: loading spios-…-v1.0-rc42.itb`。
+3. 仓库为私有期间，在另一只 U 盘的根目录保存纯文本 `spios-update.netrc`。下面的账号、令牌替换为实际值。令牌使用 fine-grained personal access token，仓库只选 `Dangku/spios`，Contents 权限选 **Read-only**。如果盘上有本板的 `.url` 配置，先移走，以使用内置 GitHub 源。只插一份凭据。
+
+   ```text
+   machine api.github.com login YOUR_GITHUB_LOGIN password YOUR_READ_ONLY_TOKEN
+   ```
+
+4. 按上节进入 **Network update**。RC43 是最新测试版时，应看到 **v1.0-rc42 to v1.0-rc43**。核对板型后确认写入，等 **SPIOS update verified**。关机拔掉测试 SD 卡，按冷启动步骤进入板载 RC43。在 **About SPIOS** 核对版本，再插回凭据 U 盘检查更新，应显示 **SPIOS is up to date**。
+
 ### 板子从哪里下载
 
 | 优先级 | 来源 | 说明 |
 | --- | --- | --- |
-| 1 | 盘上的 `spios-update-bpi-ai2h.url`（AI2N 为 `spios-update-bpi-ai2n.url`） | 任一已插入的 SD 卡或 U 盘根目录中的纯文本文件，写一行 FTP 或 HTTPS 目录地址，或公开 Drive 文件夹链接。认证 FTP 再在同一盘根目录放 `spios-update.netrc`。所有盘里只能有一份本板的地址文件 |
-| 2 | 镜像内置默认源 | 本板的公开 Google Drive 文件夹，构建时写入 `/etc/spios/updates/<板型>` |
+| 1 | 盘上的 `spios-update-bpi-ai2h.url` 或 `spios-update-bpi-ai2n.url` | 一行 FTP、HTTPS 目录或公开 Drive 文件夹地址。同板只放一份；如需认证，将 `spios-update.netrc` 放在同一分区。 |
+| 2 | 镜像内置默认源 | RC43 和上述 RC42 测试 SD 客户端从 GitHub Release 列表按版本号取本板附件。原发行的 RC42 使用本板 Drive 文件夹。 |
 
-两板共用一个 GitHub Release，独立清单和签名的附件名含板型。现有 RC42 固定请求原名清单，发布者请把本板工厂 tar 解出的三个原名文件放到该板的更新目录。新版客户端支持按板名取清单、仓库允许匿名下载后，才可直连统一 Release。[本版 OTA 附件](https://github.com/Dangku/spios/releases/tag/v1.0-rc42)
-
-使用内置默认源时不需要插配置盘。2026-12-05 之前构建的 SPIOS 没有内置 OTA 地址，必须用配置盘指定。两处都没有地址时，界面提示 `no SPIOS update server configured`。
+内置 GitHub 地址不含版本号。运行 RC 的板能发现后续 RC 和正式版；运行正式版的板只选择正式版。GitHub 草稿不参与比较。板子先验清单签名、板型、版本，发现更高版本才下载同一 Release 的整片镜像。私有仓库需要上述凭据；仓库开放读取后可匿名检查。
 
 ## 2. 发布者：上传新版本
+
+两板共用一个 GitHub Release。每板上传 `spios-update-bpi-<板型>.json`、同名 `.minisig` 和清单指定的 `*-factory.img.gz`。从本板工厂 tar 取三个成员，只将清单和签名的附件名加上板名（例如 `spios-update-bpi-ai2h.json`），保留签名内容。附件核验齐全后发布，两板会从同一默认地址发现该版本。
+
+### 维护原 RC42 或配置盘指定的目录
 
 1. 领取新版本的 tar 和 `.sha256`，执行 `sha256sum -c spios-ai2h-v1.0-rc42.tar.sha256`，确认 `OK`。
 2. 解开 tar，得到三个文件：
@@ -34,7 +48,7 @@
    ```
 
 3. 把这三个文件上传到本板的发布目录。每块板一个目录，不能混放：
-   - **Google Drive（内置默认源）**：上传到上表中本板的 Drive 文件夹。文件夹的常规访问权限保持为「知道链接的任何人 / 查看者」。替换旧版本时，同名的 `spios-update.json` 和 `.minisig` 用 Drive 的「管理版本」上传新版本，同一文件夹中每个文件名只保留一份。旧版本的 `*-factory.img.gz` 可以删除。
+   - **Google Drive**：上传到旧客户端或配置盘指定的本板 Drive 文件夹。文件夹的常规访问权限保持为「知道链接的任何人 / 查看者」。替换旧版本时，同名的 `spios-update.json` 和 `.minisig` 用 Drive 的「管理版本」上传新版本，同一文件夹中每个文件名只保留一份。旧版本的 `*-factory.img.gz` 可以删除。
    - **FTP 或 HTTPS**：上传到对外服务的板型目录，把目录地址交给操作者写进 `spios-update-<板型>.url`。
 4. 用未登录的浏览器打开发布目录，确认能直接看到下面三个文件，并且可以下载：
 
