@@ -44,7 +44,7 @@ sudo sh tools/linux_board/flash-spios.sh
 ## 4. 确认完成
 
 1. 终端依次打印 `Verified user`、`Verified env`、`Verified fip`、`Verified bl2`、`Verified spiloader`，然后回到命令提示符。这五行是各分区写入后的回读结果。
-2. 执行 `sudo poweroff`。关机后断电，拔掉救援 SD 卡和其他能启动的外接盘，再按[冷启动检查](README.md#写入后的冷启动检查)上电，核对版本为 `v1.0-rc44`。如果 eMMC 里有能启动的系统，板子会先进入那个系统，此时上电时按住恢复键即可进入 SPIOS。
+2. 执行 `sudo poweroff`。关机后断电，拔掉救援 SD 卡和其他能启动的外接盘，再按[冷启动检查](README.md#写入后的冷启动检查)上电，核对版本为 `v1.0-rc44`。如果 eMMC 里有能启动的系统，板子会先进入那个系统，此时断电，按住 [REC 键](README.md#如何进入-spios)再上电，保持 3 秒后松开，即可进入 SPIOS。
 
 ## 其他用法
 

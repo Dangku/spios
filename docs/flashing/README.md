@@ -13,6 +13,21 @@
 
 产线开工前，工程员先按[制作 SD 工位卡](sd-boot-flash.md)为每种板型准备卡片。烧录工具的入口见 [tools](../../tools/README.md)。
 
+## 如何进入 SPIOS
+
+适用于 BPI-AI2H 和 BPI-AI2N。接好 HDMI 显示器，DSW1 第 4、5 位都在 **OFF**。
+
+| 想要的结果 | 操作 |
+| --- | --- |
+| 板上没有可启动的系统 | 直接上电。U-Boot 依次尝试 SD、NVMe、USB、eMMC，都无法引导时自动进入板载 SPIOS。 |
+| 板上已有系统，想直接进入板载 SPIOS | 断电，按住 **REC** 键再上电，保持 3 秒后松开。REC 键在载板上两个 USB Host 接口之间。 |
+| 正在运行 Linux，想重启到板载 SPIOS | 执行 `sudo reboot spios`。只对这一次重启有效。 |
+| 板载 SPIOS 未安装或无法启动 | 插入本板的 [SPIOS SD 启动卡](sd-boot-flash.md)，松开 REC 键上电。此时运行的是卡上的 SPIOS。 |
+
+- **REC 键**只在 U-Boot 启动时检测一次。接了调试串口时，看到 `SPIOS requested` 就可以松开。如果仍进入了其他系统，断电后重试。
+- **`reboot spios`** 需要当前系统的内核和设备树支持。BPI-AI2H 和 BPI-AI2N 均已实测可用。如果重启后仍回到原系统，改用 REC 键。
+- 前三种方式都要求板载 SPI Flash 已写入 SPIOS。如果 SD 卡或 eMMC 带有较旧的 U-Boot，REC 键和 `reboot spios` 可能无效。遇到这种情况，先拔掉 SD 卡再试。
+
 ## 各指南使用的文件
 
 RC44 的工位需要两部分：从 Release 正文的「下载烧录工具和手册」链接解压工具包，保留其中的 `docs/flashing/` 和 `tools/`；从同一 Release 的 Assets 领取本板固件。公开 Release 可用浏览器直接下载。可在联网电脑取齐后复制到离线工位。
@@ -53,7 +68,7 @@ SPI Flash 有 64 MiB，分五个区：spiloader（`0x0`）、BL2（`0x20000`）�
 ## 写入后的冷启动检查
 
 1. 关机、断电，拔掉 SD 工位卡或数据盘。正常启动时，DSW1 第 4、5 位都在 **OFF**。
-2. 上电。U-Boot 依次尝试 SD、NVMe、USB、eMMC，都无法引导时会自动进入 SPIOS。如果板上有可以启动的系统盘，上电时按住恢复键，可以直接进入 SPIOS。
+2. 上电进入板载 SPIOS。如果板上有可以启动的系统盘，按住 **REC** 键再上电。[进入 SPIOS 的方式](#如何进入-spios)
 3. 接了调试串口时，应看到 `run boot_spios`，以及从 SPI 偏移 `0x800000` 读取 FIT 后的 `Read: OK`。
 4. 在 HDMI 首页打开 **System info → About SPIOS**，核对版本。
 

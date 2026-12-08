@@ -77,7 +77,7 @@ SD 卡第一分区（FAT32）
 
 | 阶段 | 串口应出现 | 异常时检查 |
 | --- | --- | --- |
-| 从卡启动 | `SPIOS SD test: loading spios-ai2h-v1.0-rc44.itb`，随后 HDMI 出现 SPIOS 首页 | 显示 `SPIOS requested`、`run boot_spios`，说明走了板载 SPI 路径：确认恢复键已松开，断电重试。显示 `missing or wrong size`：脚本和 ITB 不配套。显示 `wrong device or board`：卡和板型不一致 |
+| 从卡启动 | `SPIOS SD test: loading spios-ai2h-v1.0-rc44.itb`，随后 HDMI 出现 SPIOS 首页 | 显示 `SPIOS requested`、`run boot_spios`，说明走了板载 SPI 路径：确认 REC 键已松开，断电重试。显示 `missing or wrong size`：脚本和 ITB 不配套。显示 `wrong device or board`：卡和板型不一致 |
 | 拔卡后启动 | `run boot_spios`，从 SPI 偏移 `0x800000` 读取 FIT 后 `Read: OK` | 参考[冷启动检查](README.md#写入后的冷启动检查) |
 
 从卡启动时，**About SPIOS** 显示的是卡上的版本，不是板载 Flash 里的版本。
