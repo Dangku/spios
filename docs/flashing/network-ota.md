@@ -12,36 +12,41 @@
 
 **从 SD 卡启动时要注意：** 界面比较的是 SD 卡上 SPIOS 的版本，不是板载 Flash 里的版本。例如卡和服务器都是 RC42，而 Flash 里还是 RC41，界面也会显示 **SPIOS is up to date**。这种情况请用[本地 OTA](local-ota.md) 把卡上的同版包写进 Flash。
 
-### 从现有 RC42 验证 GitHub OTA
+### 用 RC43 测试 SD 卡验证升级到 RC44
 
-1. 在 [RC43 测试 Release](https://github.com/Dangku/spios/releases/tag/v1.0-rc43) 下载本板的 `spios-<板型>-v1.0-rc42-github-ota-test-sdboot.tar.gz` 和 `SHA256SUMS`，在下载目录运行 `sha256sum -c --ignore-missing SHA256SUMS`。解包到空目录，进入该目录运行 `sha256sum -c SHA256SUMS`。现有板载 RC42 使用 Drive。这个专用 SD 包运行版本号为 RC42 的 GitHub 客户端。
-2. 取第一分区为 FAT32 的空白测试卡。已有 RC42 且 U-Boot 能从 SD 启动的板，只需将包内的 `boot.scr`、`.itb` 按原名复制到分区根目录。插卡启动，在 **About SPIOS** 确认 RC42。调试串口应显示 `SPIOS SD test: loading spios-…-v1.0-rc42.itb`。
-3. 公开的 `Dangku/spios` 可匿名检查更新。使用默认源时，将板型 `.url` 和 `spios-update.netrc` 留在电脑上；如果它们都在单独的配置 U 盘里，拔掉该盘即可。保留正在启动的测试 SD 卡。
-4. 按上节进入 **Network update**。RC43 是最新测试版时，应看到 **v1.0-rc42 to v1.0-rc43**。核对板型后确认写入，等 **SPIOS update verified**。关机拔掉测试 SD 卡，按冷启动步骤进入板载 RC43。在 **About SPIOS** 核对版本，再次检查更新，应显示 **SPIOS is up to date**。
+1. 在 [RC44 Release](https://github.com/Dangku/spios/releases/tag/v1.0-rc44) 下载本板的 `spios-<板型>-v1.0-rc43-github-ota-test-sdboot.tar.gz` 和 `SHA256SUMS`，在下载目录运行 `sha256sum -c --ignore-missing SHA256SUMS`。解包到空目录，进入该目录运行 `sha256sum -c SHA256SUMS`。请使用 RC44 Release 中的这个测试包；RC43 Release 中的 SD 包仍通过 GitHub API 检查更新。
+2. 取第一分区为 FAT32 的空白测试卡。板载 U-Boot 能从 SD 启动时，将包内的 `boot.scr`、`.itb` 按原名复制到分区根目录。只写了 spiloader 的板还要[写入 SD 启动区](sd-boot-flash.md#2-空板工位卡分区并写启动区)。插卡启动，在 **About SPIOS** 确认版本为 RC43。
+3. 拔掉含有 `spios-update-<板型>.url` 的配置盘，使用内置地址。保留正在启动的测试 SD 卡。
+4. 按上节进入 **Network update**，应看到 **v1.0-rc43 to v1.0-rc44**。核对板型后确认写入，等 **SPIOS update verified**。关机拔掉测试卡，按冷启动步骤进入板载 RC44，核对版本。再次检查更新，应显示 **SPIOS is up to date**。
 
 ### 板子从哪里下载
 
 | 优先级 | 来源 | 说明 |
 | --- | --- | --- |
 | 1 | 盘上的 `spios-update-bpi-ai2h.url` 或 `spios-update-bpi-ai2n.url` | 一行 FTP、HTTPS 目录或公开 Drive 文件夹地址。同板只放一份；如需认证，将 `spios-update.netrc` 放在同一分区。 |
-| 2 | 镜像内置默认源 | RC43 和上述 RC42 测试 SD 客户端从 GitHub Release 列表按版本号取本板附件。原发行的 RC42 使用本板 Drive 文件夹。 |
+| 2 | 镜像内置默认源 | `https://github.com/Dangku/spios/releases/latest/download/`，由 GitHub 跳转到标为 Latest 的 Release。 |
 
-内置 GitHub 地址不含版本号。运行 RC 的板能发现后续 RC 和正式版；运行正式版的板只选择正式版。GitHub 草稿不参与比较。板子先验清单签名、板型、版本，发现更高版本才下载同一 Release 的整片镜像。公开仓库可匿名访问。工位需要认证时，可在一张配置盘根目录放置名为 `spios-update.netrc` 的纯文本文件，内容为 `machine api.github.com login YOUR_GITHUB_LOGIN password YOUR_READ_ONLY_TOKEN`。
+使用内置地址时，板子先下载本板的清单和签名，验过签名、板型和版本，发现更高版本后再从该版本的 Release 下载整片镜像。全程匿名访问，不调用 GitHub API，也不需要 Token。板子须能访问 `github.com` 和 `release-assets.githubusercontent.com`。
 
-### 下载清单时报 curl 35
+### 下载清单失败
 
-此错误发生在 TLS 握手阶段，此时尚未写入 Flash。在板上首页打开 **Terminal**，先运行 `cat /etc/spios/version /etc/spios/updates/*`，核对正在运行的版本和内置源。GitHub 测试 SD 的两行地址均应包含 `api.github.com/repos/Dangku/spios/releases/`。然后执行以下匿名检查。第二条命令中的 `ai2h` 在 AI2N 上换为 `ai2n`。
+此时尚未写入 Flash。在板上首页打开 **Terminal**，先运行 `cat /etc/spios/version /etc/spios/updates/*` 核对版本和内置地址，再执行下面的命令。AI2N 将 `ai2h` 换为 `ai2n`。
 
 ```sh
-curl -q -sS --max-time 15 -o /dev/null -w 'API HTTP %{http_code}\n' 'https://api.github.com/repos/Dangku/spios/releases?per_page=1'
-curl -q -sSL --max-time 20 -o /dev/null -w 'asset %{urle.host} HTTP %{http_code}\n' https://github.com/Dangku/spios/releases/download/v1.0-rc43/spios-update-bpi-ai2h.json
+curl -q -sSL --max-time 20 -o /dev/null -w '%{urle.host} HTTP %{http_code}\n' https://github.com/Dangku/spios/releases/latest/download/spios-update-bpi-ai2h.json
 ```
 
-正常时两项均返回 HTTP 200。第二项检查公开附件及其跳转；菜单下载附件时使用 GitHub API 的附件 ID。保留报错行、域名和 HTTP 码供定位。HTTP 000 并伴随 curl 35 表示该次握手失败。API 返回 HTTP 403 时，应核对匿名 API 配额或访问限制。[curl 错误码](https://curl.se/libcurl/c/libcurl-errors.html)
+| 结果 | 检查 |
+| --- | --- |
+| `release-assets.githubusercontent.com HTTP 200` | 下载正常，返回菜单重试 |
+| HTTP 404 | 仓库没有标为 Latest 的正式 Release，或该 Release 缺少本板清单 |
+| HTTP 000 和 curl 35 | TLS 握手失败。核对板上时间，以及当前网络到报错域名的连接 |
 
 ## 2. 发布者：上传新版本
 
-两板共用一个 GitHub Release。每板上传 `spios-update-bpi-<板型>.json`、同名 `.minisig` 和清单指定的 `*-factory.img.gz`。从本板工厂 tar 取三个成员，只将清单和签名的附件名加上板名（例如 `spios-update-bpi-ai2h.json`），保留签名内容。附件核验齐全后发布，两板会从同一默认地址发现该版本。
+两板共用一个 GitHub Release。每板上传 `spios-update-bpi-<板型>.json`、同名 `.minisig` 和清单指定的 `*-factory.img.gz`。从本板工厂 tar 取三个成员，只将清单和签名的附件名加上板名，保留签名内容。Release 标签须与清单中的版本一致。
+
+先以草稿上传，附件核验齐全后再发布，**取消 Pre-release，并设为 Latest**。板子只会发现标为 Latest 的版本。
 
 ### 维护原 RC42 或配置盘指定的目录
 
