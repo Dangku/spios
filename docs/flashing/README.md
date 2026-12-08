@@ -25,7 +25,7 @@
 | 板载 SPIOS 未安装或无法启动 | 插入本板的 [SPIOS SD 启动卡](sd-boot-flash.md)，松开 REC 键上电。此时运行的是卡上的 SPIOS。 |
 
 - **REC 键**只在 U-Boot 启动时检测一次。接了调试串口时，看到 `SPIOS requested` 就可以松开。如果仍进入了其他系统，断电后重试。
-- **`reboot spios`** 需要当前系统的内核和设备树支持。BPI-AI2H 和 BPI-AI2N 均已实测可用。如果重启后仍回到原系统，改用 REC 键。
+- **`reboot spios`** 需要当前系统的内核和设备树支持。如果重启后仍回到原系统，改用 REC 键。
 - 前三种方式都要求板载 SPI Flash 已写入 SPIOS。如果 SD 卡或 eMMC 带有较旧的 U-Boot，REC 键和 `reboot spios` 可能无效。遇到这种情况，先拔掉 SD 卡再试。
 
 ## 各指南使用的文件
@@ -71,5 +71,3 @@ SPI Flash 有 64 MiB，分五个区：spiloader（`0x0`）、BL2（`0x20000`）�
 2. 上电进入板载 SPIOS。如果板上有可以启动的系统盘，按住 **REC** 键再上电。[进入 SPIOS 的方式](#如何进入-spios)
 3. 接了调试串口时，应看到 `run boot_spios`，以及从 SPI 偏移 `0x800000` 读取 FIT 后的 `Read: OK`。
 4. 在 HDMI 首页打开 **System info → About SPIOS**，核对版本。
-
-RC44 为工程测试版。两板仍需在工位验证空片首烧、SD 安装与拔卡冷启动。

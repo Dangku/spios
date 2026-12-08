@@ -10,14 +10,7 @@
 4. 发现新版时，等板子下载并检查镜像。在 **Update SPIOS firmware?** 页核对板型、目标版本和 `Partitions`。默认构建写入 `user, fip, bl2`，并清除已保存的 U-Boot env。
 5. 点 **Write firmware to SPI flash**，保持供电，等出现 **SPIOS update verified**。然后重启，按[冷启动检查](README.md#写入后的冷启动检查)核对版本。
 
-**从 SD 卡启动时要注意：** 界面比较的是 SD 卡上 SPIOS 的版本，不是板载 Flash 里的版本。例如卡和服务器都是 RC42，而 Flash 里还是 RC41，界面也会显示 **SPIOS is up to date**。这种情况请用[本地 OTA](local-ota.md) 把卡上的同版包写进 Flash。
-
-### 用 RC43 测试 SD 卡验证升级到 RC44
-
-1. 在 [RC44 Release](https://github.com/Dangku/spios/releases/tag/v1.0-rc44) 下载本板的 `spios-<板型>-v1.0-rc43-github-ota-test-sdboot.tar.gz` 和 `SHA256SUMS`，在下载目录运行 `sha256sum -c --ignore-missing SHA256SUMS`。解包到空目录，进入该目录运行 `sha256sum -c SHA256SUMS`。请使用 RC44 Release 中的这个测试包；RC43 Release 中的 SD 包仍通过 GitHub API 检查更新。
-2. 取第一分区为 FAT32 的空白测试卡。板载 U-Boot 能从 SD 启动时，将包内的 `boot.scr`、`.itb` 按原名复制到分区根目录。只写了 spiloader 的板还要[写入 SD 启动区](sd-boot-flash.md#2-空板工位卡分区并写启动区)。插卡启动，在 **About SPIOS** 确认版本为 RC43。
-3. 拔掉含有 `spios-update-<板型>.url` 的配置盘，使用内置地址。保留正在启动的测试 SD 卡。
-4. 按上节进入 **Network update**，应看到 **v1.0-rc43 to v1.0-rc44**。核对板型后确认写入，等 **SPIOS update verified**。关机拔掉测试卡，按冷启动步骤进入板载 RC44，核对版本。再次检查更新，应显示 **SPIOS is up to date**。
+**从 SD 卡启动时要注意：** 界面比较的是 SD 卡上 SPIOS 的版本，不是板载 Flash 里的版本。如果卡上的版本与服务器相同，即使 Flash 里的版本更旧，界面也会显示 **SPIOS is up to date**。这种情况请用[本地 OTA](local-ota.md) 把卡上的同版包写进 Flash。
 
 ### 板子从哪里下载
 
@@ -26,7 +19,7 @@
 | 1 | 盘上的 `spios-update-bpi-ai2h.url` 或 `spios-update-bpi-ai2n.url` | 一行 FTP、HTTPS 目录或公开 Drive 文件夹地址。同板只放一份；如需认证，将 `spios-update.netrc` 放在同一分区。 |
 | 2 | 镜像内置默认源 | `https://github.com/Dangku/spios/releases/latest/download/`，由 GitHub 跳转到标为 Latest 的 Release。 |
 
-使用内置地址时，板子先下载本板的清单和签名，验过签名、板型和版本，发现更高版本后再从该版本的 Release 下载整片镜像。全程匿名访问，不调用 GitHub API，也不需要 Token。板子须能访问 `github.com` 和 `release-assets.githubusercontent.com`。
+使用内置地址时，板子先下载本板的清单和签名，验过签名、板型和版本，发现更高版本后再从该版本的 Release 下载整片镜像。不需要登录或 Token。板子须能访问 `github.com` 和 `release-assets.githubusercontent.com`。
 
 ### 下载清单失败
 
@@ -48,24 +41,24 @@ curl -q -sSL --max-time 20 -o /dev/null -w '%{urle.host} HTTP %{http_code}\n' ht
 
 先以草稿上传，附件核验齐全后再发布，**取消 Pre-release，并设为 Latest**。板子只会发现标为 Latest 的版本。
 
-### 维护原 RC42 或配置盘指定的目录
+### 使用其他服务器
 
-1. 领取新版本的 tar 和 `.sha256`，执行 `sha256sum -c spios-ai2h-v1.0-rc42.tar.sha256`，确认 `OK`。
+1. 领取新版本的 tar 和 `.sha256`，执行 `sha256sum -c spios-ai2h-v1.0-rc44.tar.sha256`，确认 `OK`。
 2. 解开 tar，得到三个文件：
 
    ```sh
    mkdir -p ~/spios-publish/ai2h
-   tar -xf spios-ai2h-v1.0-rc42.tar -C ~/spios-publish/ai2h
+   tar -xf spios-ai2h-v1.0-rc44.tar -C ~/spios-publish/ai2h
    ```
 
 3. 把这三个文件上传到本板的发布目录。每块板一个目录，不能混放：
-   - **Google Drive**：上传到旧客户端或配置盘指定的本板 Drive 文件夹。文件夹的常规访问权限保持为「知道链接的任何人 / 查看者」。替换旧版本时，同名的 `spios-update.json` 和 `.minisig` 用 Drive 的「管理版本」上传新版本，同一文件夹中每个文件名只保留一份。旧版本的 `*-factory.img.gz` 可以删除。
+   - **Google Drive**：上传到本板的 Drive 文件夹，把文件夹链接交给操作者写进 `spios-update-<板型>.url`。文件夹的常规访问权限保持为「知道链接的任何人 / 查看者」。替换旧版本时，同名的 `spios-update.json` 和 `.minisig` 用 Drive 的「管理版本」上传新版本，同一文件夹中每个文件名只保留一份。旧版本的 `*-factory.img.gz` 可以删除。
    - **FTP 或 HTTPS**：上传到对外服务的板型目录，把目录地址交给操作者写进 `spios-update-<板型>.url`。
 4. 用未登录的浏览器打开发布目录，确认能直接看到下面三个文件，并且可以下载：
 
    ```text
    本板发布目录/
-   ├── spios-ai2h-v1.0-rc42-factory.img.gz
+   ├── spios-ai2h-v1.0-rc44-factory.img.gz
    ├── spios-update.json
    └── spios-update.json.minisig
    ```
