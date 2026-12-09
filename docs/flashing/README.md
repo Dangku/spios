@@ -1,6 +1,6 @@
 # SPIOS 烧录与更新指南
 
-适用于 BPI-AI2H 和 BPI-AI2N。先从[双板共用的 GitHub Release](https://github.com/Dangku/spios/releases/tag/v1.0-rc44) 领取固件，按下表中的板子状态打开对应指南。
+适用于 BPI-AI2H 和 BPI-AI2N。先从[双板共用的 GitHub Release](https://github.com/Dangku/spios/releases/tag/v1.0-rc45) 领取固件，按下表中的板子状态打开对应指南。
 
 | 板子现在的状态 | 谁来操作 | 指南 |
 | --- | --- | --- |
@@ -30,17 +30,17 @@
 
 ## 各指南使用的文件
 
-RC44 的工位需要两部分：从 Release 正文的「下载烧录工具和手册」链接解压工具包，保留其中的 `docs/flashing/` 和 `tools/`；从同一 Release 的 Assets 领取本板固件。公开 Release 可用浏览器直接下载。可在联网电脑取齐后复制到离线工位。
+RC45 的工位需要两部分：从 Release 正文的「下载烧录工具和手册」链接解压工具包，保留其中的 `docs/flashing/` 和 `tools/`；从同一 Release 的 Assets 领取本板固件。公开 Release 可用浏览器直接下载。可在联网电脑取齐后复制到离线工位。
 
 **准备完整工位。** 以下命令在 Linux 电脑上、工具包里能看到 `tools/` 的目录执行，需已登录 GitHub CLI。将第一行设为实际板型 `ai2h` 或 `ai2n`。在新解压的工具目录运行，避免混入旧版固件。
 
 ```bash
 board=ai2h
-base=spios-$board-v1.0-rc44
+base=spios-$board-v1.0-rc45
 out=out/bpi-$board
 loader=$out/components/bootloader
 mkdir -p "$loader" "$out/sdboot"
-gh release download v1.0-rc44 -R Dangku/spios -D "$out" \
+gh release download v1.0-rc45 -R Dangku/spios -D "$out" \
   -p "$base.tar" -p "$base.tar.sha256" -p "$base-sdboot.tar.gz" \
   -p "spiloader-bananapi-$board.srec" -p SHA256SUMS
 (cd "$out" && sha256sum -c --ignore-missing SHA256SUMS && sha256sum -c "$base.tar.sha256")
@@ -53,8 +53,8 @@ tar -xzf "$out/$base-sdboot.tar.gz" -C "$out/sdboot"
 
 | 文件 | 用途 |
 | --- | --- |
-| `spios-ai2h-v1.0-rc44.tar` 和同名 `.sha256` | 发布包，内含三个文件：压缩整片镜像 `spios-ai2h-v1.0-rc44-factory.img.gz`、更新清单 `spios-update.json`、签名 `spios-update.json.minisig`。Armbian 烧录工具直接读取 tar。SD 工位卡、本地 OTA 和网络 OTA 都使用解出来的三个文件。 |
-| `boot.scr`、`spios-ai2h-v1.0-rc44.itb` 和同名 `.sha256` | 从 SD 卡运行 SPIOS，只在 SD 工位卡上使用 |
+| `spios-ai2h-v1.0-rc45.tar` 和同名 `.sha256` | 发布包，内含三个文件：压缩整片镜像 `spios-ai2h-v1.0-rc45-factory.img.gz`、更新清单 `spios-update.json`、签名 `spios-update.json.minisig`。Armbian 烧录工具直接读取 tar。SD 工位卡、本地 OTA 和网络 OTA 都使用解出来的三个文件。 |
+| `boot.scr`、`spios-ai2h-v1.0-rc45.itb` 和同名 `.sha256` | 从 SD 卡运行 SPIOS，只在 SD 工位卡上使用 |
 | `components/bootloader/bpi-ai2h-512b.img.gz` | SD 卡启动区（BL2 + FIP），写在空板工位卡的扇区 1 |
 | `components/bootloader/spiloader-bananapi-ai2h.srec` | 串口工位写入的 spiloader |
 

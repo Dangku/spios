@@ -21,16 +21,16 @@ spios/
 ├── tools/linux_board/flash-spios.sh
 ├── tools/keys/spios-update.pub
 └── out/bpi-ai2h/
-    ├── spios-ai2h-v1.0-rc44.tar
-    └── spios-ai2h-v1.0-rc44.tar.sha256
+    ├── spios-ai2h-v1.0-rc45.tar
+    └── spios-ai2h-v1.0-rc45.tar.sha256
 ```
 
 ```sh
 cd ~/spios/out/bpi-ai2h
-sha256sum -c spios-ai2h-v1.0-rc44.tar.sha256
+sha256sum -c spios-ai2h-v1.0-rc45.tar.sha256
 ```
 
-看到 `spios-ai2h-v1.0-rc44.tar: OK` 才继续。校验失败时，重新领取同一板型、同一版本的 tar 和校验文件。
+看到 `spios-ai2h-v1.0-rc45.tar: OK` 才继续。校验失败时，重新领取同一板型、同一版本的 tar 和校验文件。
 
 ## 3. 烧录
 
@@ -44,12 +44,12 @@ sudo sh tools/linux_board/flash-spios.sh
 ## 4. 确认完成
 
 1. 终端依次打印 `Verified user`、`Verified env`、`Verified fip`、`Verified bl2`、`Verified spiloader`，然后回到命令提示符。这五行是各分区写入后的回读结果。
-2. 执行 `sudo poweroff`。关机后断电，拔掉救援 SD 卡和其他能启动的外接盘，再按[冷启动检查](README.md#写入后的冷启动检查)上电，核对版本为 `v1.0-rc44`。如果 eMMC 里有能启动的系统，板子会先进入那个系统，此时断电，按住 [REC 键](README.md#如何进入-spios)再上电，保持 3 秒后松开，即可进入 SPIOS。
+2. 执行 `sudo poweroff`。关机后断电，拔掉救援 SD 卡和其他能启动的外接盘，再按[冷启动检查](README.md#写入后的冷启动检查)上电，核对版本为 `v1.0-rc45`。如果 eMMC 里有能启动的系统，板子会先进入那个系统，此时断电，按住 [REC 键](README.md#如何进入-spios)再上电，保持 3 秒后松开，即可进入 SPIOS。
 
 ## 其他用法
 
 | 需要做的事 | 在 `~/spios` 执行 |
 | --- | --- |
-| 使用其他位置的 tar，或目录里有多个 tar | `sudo sh tools/linux_board/flash-spios.sh /mnt/usb/spios-ai2h-v1.0-rc44.tar` |
+| 使用其他位置的 tar，或目录里有多个 tar | `sudo sh tools/linux_board/flash-spios.sh /mnt/usb/spios-ai2h-v1.0-rc45.tar` |
 | 只验签和检查发布包，不打开 Flash | `sh tools/linux_board/flash-spios.sh --check` |
 | 不擦写，只把板载 Flash 与发布包逐区比对 | `sudo sh tools/linux_board/flash-spios.sh --verify` |
