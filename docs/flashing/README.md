@@ -1,6 +1,6 @@
 # SPIOS 烧录与更新指南
 
-适用于 BPI-AI2H 和 BPI-AI2N。先从[双板共用的 GitHub Release](https://github.com/Dangku/spios/releases/tag/v1.0-rc46) 领取固件，按下表中的板子状态打开对应指南。
+适用于 BPI-AI2H 和 BPI-AI2N。先从[双板共用的 GitHub Release](https://github.com/Dangku/spios/releases/tag/v1.0-rc47) 领取固件，按下表中的板子状态打开对应指南。
 
 | 板子现在的状态 | 谁来操作 | 指南 |
 | --- | --- | --- |
@@ -36,11 +36,11 @@ RC45 的工位需要两部分：从 Release 正文的「下载烧录工具和手
 
 ```bash
 board=ai2h
-base=spios-$board-v1.0-rc46
+base=spios-$board-v1.0-rc47
 out=out/bpi-$board
 loader=$out/components/bootloader
 mkdir -p "$loader" "$out/sdboot"
-gh release download v1.0-rc46 -R Dangku/spios -D "$out" \
+gh release download v1.0-rc47 -R Dangku/spios -D "$out" \
   -p "$base.tar" -p "$base.tar.sha256" -p "$base-sdboot.tar.gz" \
   -p "spiloader-bananapi-$board.srec" -p SHA256SUMS
 (cd "$out" && sha256sum -c --ignore-missing SHA256SUMS && sha256sum -c "$base.tar.sha256")
@@ -53,8 +53,8 @@ tar -xzf "$out/$base-sdboot.tar.gz" -C "$out/sdboot"
 
 | 文件 | 用途 |
 | --- | --- |
-| `spios-ai2h-v1.0-rc46.tar` 和同名 `.sha256` | 发布包，内含三个文件：压缩整片镜像 `spios-ai2h-v1.0-rc46-factory.img.gz`、更新清单 `spios-update.json`、签名 `spios-update.json.minisig`。Armbian 烧录工具直接读取 tar。SD 工位卡、本地 OTA 和网络 OTA 都使用解出来的三个文件。 |
-| `boot.scr`、`spios-ai2h-v1.0-rc46.itb` 和同名 `.sha256` | 从 SD 卡运行 SPIOS，只在 SD 工位卡上使用 |
+| `spios-ai2h-v1.0-rc47.tar` 和同名 `.sha256` | 发布包，内含三个文件：压缩整片镜像 `spios-ai2h-v1.0-rc47-factory.img.gz`、更新清单 `spios-update.json`、签名 `spios-update.json.minisig`。Armbian 烧录工具直接读取 tar。SD 工位卡、本地 OTA 和网络 OTA 都使用解出来的三个文件。 |
+| `boot.scr`、`spios-ai2h-v1.0-rc47.itb` 和同名 `.sha256` | 从 SD 卡运行 SPIOS，只在 SD 工位卡上使用 |
 | `components/bootloader/bpi-ai2h-512b.img.gz` | SD 卡启动区（BL2 + FIP），写在空板工位卡的扇区 1 |
 | `components/bootloader/spiloader-bananapi-ai2h.srec` | 串口工位写入的 spiloader |
 
@@ -63,7 +63,8 @@ tar -xzf "$out/$base-sdboot.tar.gz" -C "$out/sdboot"
 SPI Flash 有 64 MiB，分五个区：spiloader（`0x0`）、BL2（`0x20000`）、FIP（`0x60000`）、U-Boot env（`0x7E0000`）、SPIOS（`0x800000`）。
 
 - **Armbian 整片烧录**写入全部五个区，env 会恢复为擦除状态。
-- **SPIOS 菜单中的本地 OTA 和网络 OTA**按清单中的两个标志写入。默认构建写入 SPIOS、BL2 和 FIP，并清除已保存的 U-Boot env，不动 spiloader。以确认页列出的 `Partitions` 为准。
+- **SPIOS 菜单中的本地 OTA 和网络 OTA**每次都写入 SPIOS。BL2、FIP 只在板上内容与新版不同时一起写入，同时清除已保存的 U-Boot env；相同则跳过，env 保留。默认构建不写 spiloader。确认页的 `Partitions` 一行就是本次要写的区。
+- 升级由板上正在运行的 SPIOS 执行。RC46 及更早的版本不做比较，会写入 SPIOS、BL2、FIP，并清除 env。
 
 ## 写入后的冷启动检查
 

@@ -7,7 +7,7 @@
 1. 在 **Settings** 中接好以太网或连上 WLAN。确认 **Settings → Date & time** 中的时间正确，否则 HTTPS 证书校验会失败。
 2. 点 **System info → About SPIOS → Update SPIOS → Network update**。
 3. 显示 **SPIOS is up to date**：服务器上没有更高的版本，流程结束。
-4. 发现新版时，等板子下载并检查镜像。在 **Update SPIOS firmware?** 页核对板型、目标版本和 `Partitions`。默认构建写入 `user, fip, bl2`，并清除已保存的 U-Boot env。
+4. 发现新版时，等板子下载并检查镜像。在 **Update SPIOS firmware?** 页核对板型、目标版本和 `Partitions`。板上 BL2、FIP 与新版相同时只写 `user`，env 保留；不同时写 `user, fip, bl2`，并清除已保存的 U-Boot env。[写入范围](README.md#写入范围)
 5. 点 **Write firmware to SPI flash**，保持供电，等出现 **SPIOS update verified**。然后重启，按[冷启动检查](README.md#写入后的冷启动检查)核对版本。
 
 **从 SD 卡启动时要注意：** 界面比较的是 SD 卡上 SPIOS 的版本，不是板载 Flash 里的版本。如果卡上的版本与服务器相同，即使 Flash 里的版本更旧，界面也会显示 **SPIOS is up to date**。这种情况请用[本地 OTA](local-ota.md) 把卡上的同版包写进 Flash。
@@ -43,12 +43,12 @@ curl -q -sSL --max-time 20 -o /dev/null -w '%{urle.host} HTTP %{http_code}\n' ht
 
 ### 使用其他服务器
 
-1. 领取新版本的 tar 和 `.sha256`，执行 `sha256sum -c spios-ai2h-v1.0-rc46.tar.sha256`，确认 `OK`。
+1. 领取新版本的 tar 和 `.sha256`，执行 `sha256sum -c spios-ai2h-v1.0-rc47.tar.sha256`，确认 `OK`。
 2. 解开 tar，得到三个文件：
 
    ```sh
    mkdir -p ~/spios-publish/ai2h
-   tar -xf spios-ai2h-v1.0-rc46.tar -C ~/spios-publish/ai2h
+   tar -xf spios-ai2h-v1.0-rc47.tar -C ~/spios-publish/ai2h
    ```
 
 3. 把这三个文件上传到本板的发布目录。每块板一个目录，不能混放：
@@ -58,7 +58,7 @@ curl -q -sSL --max-time 20 -o /dev/null -w '%{urle.host} HTTP %{http_code}\n' ht
 
    ```text
    本板发布目录/
-   ├── spios-ai2h-v1.0-rc46-factory.img.gz
+   ├── spios-ai2h-v1.0-rc47-factory.img.gz
    ├── spios-update.json
    └── spios-update.json.minisig
    ```
