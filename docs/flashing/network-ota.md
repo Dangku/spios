@@ -43,12 +43,12 @@ curl -q -sSL --max-time 20 -o /dev/null -w '%{urle.host} HTTP %{http_code}\n' ht
 
 ### 使用其他服务器
 
-1. 领取新版本的 tar 和 `.sha256`，执行 `sha256sum -c spios-ai2h-v1.0-rc45.tar.sha256`，确认 `OK`。
+1. 领取新版本的 tar 和 `.sha256`，执行 `sha256sum -c spios-ai2h-v1.0-rc46.tar.sha256`，确认 `OK`。
 2. 解开 tar，得到三个文件：
 
    ```sh
    mkdir -p ~/spios-publish/ai2h
-   tar -xf spios-ai2h-v1.0-rc45.tar -C ~/spios-publish/ai2h
+   tar -xf spios-ai2h-v1.0-rc46.tar -C ~/spios-publish/ai2h
    ```
 
 3. 把这三个文件上传到本板的发布目录。每块板一个目录，不能混放：
@@ -58,7 +58,7 @@ curl -q -sSL --max-time 20 -o /dev/null -w '%{urle.host} HTTP %{http_code}\n' ht
 
    ```text
    本板发布目录/
-   ├── spios-ai2h-v1.0-rc45-factory.img.gz
+   ├── spios-ai2h-v1.0-rc46-factory.img.gz
    ├── spios-update.json
    └── spios-update.json.minisig
    ```
