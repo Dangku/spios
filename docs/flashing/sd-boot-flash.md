@@ -18,8 +18,8 @@
 | 用途 | AI2H RC45 |
 | --- | --- |
 | SD 启动脚本 | `boot.scr` |
-| 从 SD 运行的 SPIOS 及其校验文件 | `spios-ai2h-v1.0-rc47.itb`、`spios-ai2h-v1.0-rc47.itb.sha256` |
-| 写入 Flash 的发布包及其校验文件 | `spios-ai2h-v1.0-rc47.tar`、`spios-ai2h-v1.0-rc47.tar.sha256` |
+| 从 SD 运行的 SPIOS 及其校验文件 | `spios-ai2h-v1.0-rc48.itb`、`spios-ai2h-v1.0-rc48.itb.sha256` |
+| 写入 Flash 的发布包及其校验文件 | `spios-ai2h-v1.0-rc48.tar`、`spios-ai2h-v1.0-rc48.tar.sha256` |
 | 空板工位卡的启动区（普通工位卡不需要） | `bpi-ai2h-512b.img.gz` 及同目录的 `SHA256SUMS` |
 
 两块板的启动脚本都叫 `boot.scr`，里面写死了板型、ITB 文件名和长度。换板型或换版本时，脚本和 ITB 要一起换。
@@ -28,7 +28,7 @@
 
 ```sh
 cd ~/spios-card/ai2h
-sha256sum -c spios-ai2h-v1.0-rc47.itb.sha256 spios-ai2h-v1.0-rc47.tar.sha256
+sha256sum -c spios-ai2h-v1.0-rc48.itb.sha256 spios-ai2h-v1.0-rc48.tar.sha256
 sha256sum -c --ignore-missing SHA256SUMS
 ```
 
@@ -55,16 +55,16 @@ sudo mkfs.vfat -F 32 -n SPIOS /dev/sdX1
 
 挂载卡的第一分区，例如用文件管理器打开它，或者执行 `sudo mount /dev/sdX1 /mnt`。然后：
 
-1. 把 `boot.scr` 和 `spios-ai2h-v1.0-rc47.itb` 按原名复制到分区根目录。
-2. 把 tar 里的三个文件解到同一个根目录，`.img.gz` 保持压缩状态。用命令行时执行 `sudo tar -xf spios-ai2h-v1.0-rc47.tar -C /mnt`。
+1. 把 `boot.scr` 和 `spios-ai2h-v1.0-rc48.itb` 按原名复制到分区根目录。
+2. 把 tar 里的三个文件解到同一个根目录，`.img.gz` 保持压缩状态。用命令行时执行 `sudo tar -xf spios-ai2h-v1.0-rc48.tar -C /mnt`。
 
 打开卡，根目录应直接看到下面五个文件。两个 `.sha256` 文件留在电脑上即可。
 
 ```text
 SD 卡第一分区（FAT32）
 ├── boot.scr
-├── spios-ai2h-v1.0-rc47.itb
-├── spios-ai2h-v1.0-rc47-factory.img.gz
+├── spios-ai2h-v1.0-rc48.itb
+├── spios-ai2h-v1.0-rc48-factory.img.gz
 ├── spios-update.json
 └── spios-update.json.minisig
 ```
@@ -77,7 +77,7 @@ SD 卡第一分区（FAT32）
 
 | 阶段 | 串口应出现 | 异常时检查 |
 | --- | --- | --- |
-| 从卡启动 | `SPIOS SD test: loading spios-ai2h-v1.0-rc47.itb`，随后 HDMI 出现 SPIOS 首页 | 显示 `SPIOS requested`、`run boot_spios`，说明走了板载 SPI 路径：确认 REC 键已松开，断电重试。显示 `missing or wrong size`：脚本和 ITB 不配套。显示 `wrong device or board`：卡和板型不一致 |
+| 从卡启动 | `SPIOS SD test: loading spios-ai2h-v1.0-rc48.itb`，随后 HDMI 出现 SPIOS 首页 | 显示 `SPIOS requested`、`run boot_spios`，说明走了板载 SPI 路径：确认 REC 键已松开，断电重试。显示 `missing or wrong size`：脚本和 ITB 不配套。显示 `wrong device or board`：卡和板型不一致 |
 | 拔卡后启动 | `run boot_spios`，从 SPI 偏移 `0x800000` 读取 FIT 后 `Read: OK` | 参考[冷启动检查](README.md#写入后的冷启动检查) |
 
 从卡启动时，**About SPIOS** 显示的是卡上的版本，不是板载 Flash 里的版本。
